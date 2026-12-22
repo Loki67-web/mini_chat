@@ -1,2 +1,3 @@
-# mini_chat
-A simple bilingual Flutter chat app with per-message translation toggles.
+# Mini Chat
+Install dependencies: `flutter pub get`
+Run in Chrome: `flutter run -d chrome`

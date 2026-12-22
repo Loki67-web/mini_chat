@@ -1,0 +1,9 @@
+{
+  "name": "Mini Chat",
+  "short_name": "Mini Chat",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f7f5fb",
+  "theme_color": "#6750a4",
+  "description": "A simple bilingual chat demo."
+}
