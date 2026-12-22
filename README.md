@@ -5,10 +5,12 @@ A lightweight Flutter chat demo with English/Telugu message toggles.
 ## Features
 
 - Five sample Ravi/Me messages with independent English/Telugu toggles.
+- Live English-to-Telugu translation through the MyMemory API.
 - Send messages with whitespace-only input rejected.
 - Timestamps and automatic scrolling to new messages.
 - Light and dark theme switch.
-- Uses Flutter SDK widgets only; no third-party packages.
+- Translation loading feedback, retryable errors, and a 500-character limit.
+- Uses the Flutter SDK and the `http` package.
 
 ## Sample chat output
 
@@ -20,8 +22,14 @@ A lightweight Flutter chat demo with English/Telugu message toggles.
 | Me | Yes, that sounds lovely. What time? | అవును, బాగుంటుంది. ఏ సమయంలో? |
 | Ravi | How about 3 o’clock at our usual place? | మనకు ఎప్పుడూ వెళ్లే చోట మధ్యాహ్నం 3 గంటలకు ఎలా ఉంటుంది? |
 
-Newly sent messages show the typed English text; their Telugu toggle displays
-“(Translation unavailable)” because this demo does not call a translation service.
+Tap **Translate to Telugu** to request a live translation; translated results are
+cached for that message so toggling back and forth does not repeat the request.
+New messages use the same live translation action.
+
+Translation requests send message text to the third-party MyMemory service and
+require an internet connection. The free service has usage limits and should not
+be used for sensitive or confidential messages. Failed requests show an error
+and can be retried.
 
 ## Run locally
 
@@ -30,9 +38,10 @@ flutter pub get
 flutter run -d chrome
 ```
 
+Run the translation service tests with `flutter test`.
+
 ## Validation
 
-Source-level checks covered the sample messages, translation state, blank-input
-handling, fallback text, timestamps, auto-scroll, theme switching, and web
-manifest. Flutter formatting, analysis, build, and browser execution were not
-run in the authoring environment because the Flutter SDK was unavailable.
+Flutter formatting, analysis, build, and browser execution were not run in the
+authoring environment because the Flutter SDK was unavailable; the added tests
+have not been executed here.

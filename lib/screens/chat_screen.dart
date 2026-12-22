@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/chat_message.dart';
+import '../services/translation_service.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/message_input_bar.dart';
 
@@ -13,6 +14,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
+  final TranslationService _translationService = TranslationService();
   bool isDarkMode = false;
 
   final List<ChatMessage> _messages = [
@@ -78,15 +80,48 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  void _toggleTranslation(ChatMessage message) {
+  Future<void> _toggleTranslation(ChatMessage message) async {
+    if (message.isTranslating) return;
+
+    if (message.isTranslated || message.hasLiveTranslation) {
+      setState(() {
+        message.isTranslated = !message.isTranslated;
+        message.translationError = null;
+      });
+      return;
+    }
+
     setState(() {
-      message.isTranslated = !message.isTranslated;
+      message.isTranslating = true;
+      message.translationError = null;
     });
+
+    try {
+      final translation = await _translationService.translateEnglishToTelugu(
+        message.englishText,
+      );
+      if (!mounted) return;
+      setState(() {
+        message.teluguText = translation;
+        message.hasLiveTranslation = true;
+        message.isTranslated = true;
+        message.isTranslating = false;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        message.isTranslating = false;
+        message.translationError = error is TranslationException
+            ? error.message
+            : 'Translation failed. Check your connection and try again.';
+      });
+    }
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _translationService.dispose();
     super.dispose();
   }
 

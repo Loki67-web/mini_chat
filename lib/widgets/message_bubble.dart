@@ -59,22 +59,56 @@ class MessageBubble extends StatelessWidget {
                               height: 1.35,
                             ),
                       ),
-                      TextButton(
-                        onPressed: onToggleTranslate,
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          minimumSize: const Size(0, 32),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          foregroundColor: isMine
-                              ? colorScheme.onPrimaryContainer
-                              : colorScheme.primary,
-                        ),
-                        child: Text(
-                          message.isTranslated
-                              ? 'Show English'
-                              : 'Translate to Telugu',
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            onPressed:
+                                message.isTranslating ? null : onToggleTranslate,
+                            style: TextButton.styleFrom(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              foregroundColor: isMine
+                                  ? colorScheme.onPrimaryContainer
+                                  : colorScheme.primary,
+                            ),
+                            child: Text(
+                              message.isTranslating
+                                  ? 'Translating…'
+                                  : message.translationError != null
+                                      ? 'Retry translation'
+                                      : message.isTranslated
+                                          ? 'Show English'
+                                          : 'Translate to Telugu',
+                            ),
+                          ),
+                          if (message.isTranslating)
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            ),
+                        ],
                       ),
+                      if (message.translationError case final error?)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: 4,
+                            right: 4,
+                            bottom: 6,
+                          ),
+                          child: Text(
+                            error,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: colorScheme.error),
+                          ),
+                        ),
                     ],
                   ),
                 ),
